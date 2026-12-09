@@ -27,8 +27,8 @@ Free tier is rate-limited, so avoid sending many requests quickly.
 
 ## 2. Setup
 ```bash
-git clone https://github.com/smasif27/studybuddy-week1.git
-cd studybuddy-week1
+git clone https://github.com/smasif27/studybuddy-repo.git
+cd studybuddy-repo
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
