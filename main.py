@@ -2,7 +2,8 @@ import os
 import time
 from dotenv import load_dotenv
 from groq import Groq, APIConnectionError, AuthenticationError, RateLimitError
-
+from conversation import Conversation
+from prompts import explain_concept,quiz_me,summarize_topic
 load_dotenv()
 
 Groq_api_key = os.getenv("GROQ_API_KEY")
@@ -18,22 +19,14 @@ if not Groq_api_key:
 client = Groq(api_key=Groq_api_key)
 
 
-def ask_llm(prompt: str, subject: str = "general topics"):
+
+
+def ask_llm(messages:list):
 
     response = (
         client.chat.completions.create(
             model=Groq_model,
-            messages=[
-                {
-                    "role": "system",
-                    "content": f"You are a helpful study assistant for a college student. Focus on {subject}."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
-            temperature=0.7
+            messages=messages
         )
     )
 
@@ -42,8 +35,8 @@ def ask_llm(prompt: str, subject: str = "general topics"):
 
 if __name__ == "__main__":
 
-    subject = input("Pick a subject (e.g. DBMS, Python): ").strip() or "general topics"
-    print(f"Subject: {subject}")
+    convo=Conversation()
+    print("Commands: /explain <topic>, /quiz <topic>, /summary <topic>, /save, /load, or just chat.")
     print("Enter quit to exit.")
 
     try:
@@ -55,20 +48,64 @@ if __name__ == "__main__":
                 continue
 
             if question.lower() == "quit":
-                print("Thank you\n")
+                print("Thank you")
                 break
 
+            if question.lower() == "/save":
+                convo.save()
+                print("Conversation saved to conversation.json")
+                continue
+
+            if question.lower() == "/load":
+                try:
+                    convo.load()
+                    print(f"Loaded {len(convo.messages) - 1} messages from conversation.json")
+                except FileNotFoundError:
+                    print("No saved conversation found. Use /save first.")
+                except ValueError:
+                    print("The saved file is invalid.")
+                continue
+
+            if question.startswith("/explain"):
+                topic=question[len("/explain"):].strip()
+                if not topic:
+                    print("Usage: /explain <topic> ")
+                    continue
+                prompt=explain_concept(topic)
+            elif question.startswith("/quiz"):
+                topic=question[len("/explain"):].strip()
+                if not topic:
+                    print("Usage: /quiz <topic> ")
+                    continue
+                prompt=quiz_me(topic)
+            elif question.startswith("/summary"):
+                topic=question[len("/explain"):].strip()
+                if not topic:
+                    print("Usage: /summary <topic> ")
+                    continue
+                prompt=summarize_topic(topic)
+            else:
+                prompt=question
+
+            convo.add_message("user",prompt)
+            convo.trim()
+
             try:
-                answer = ask_llm(question, subject)
+                answer = ask_llm(convo.messages)
+                convo.add_message("assistant",answer)
                 print("AI : ", answer)
 
             except AuthenticationError:
+                convo.messages.pop()
                 print("Error: Your API key looks invalid. Check your .env file.")
             except APIConnectionError:
+                convo.messages.pop()
                 print("Error: Could not reach the server. Check your internet connection.")
             except RateLimitError:
+                convo.messages.pop()
                 print("Error: Rate limit hit. Wait a moment and try again.")
             except Exception as e:
+                convo.messages.pop()
                 print("Something went wrong:", e)
 
             time.sleep(1)
