@@ -78,7 +78,7 @@ Thank you
 
 ## Project structure
 ```
-studybuddy-week1/
+studybuddy-repo/
 ├── main.py            # chat loop and commands
 ├── prompts.py         # system prompt and prompt templates
 ├── conversation.py    # Conversation class (history, trim, save/load)
