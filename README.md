@@ -50,7 +50,7 @@ Thank you
 
 ## Project structure
 ```
-week1/
+studybuddy-week1/
 ├── main.py
 ├── requirements.txt
 ├── .env.example
