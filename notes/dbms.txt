@@ -1,0 +1,82 @@
+DATABASE MANAGEMENT SYSTEMS (DBMS)
+
+1. Meaning and purpose of a DBMS
+
+A Database Management System (DBMS) is software used to define, create, store, retrieve, update, and manage data in an organized way. A database is a structured collection of related data, while the DBMS is the software that provides controlled access to that data. Examples include PostgreSQL, MySQL, Oracle Database, Microsoft SQL Server, and SQLite.
+
+A DBMS is useful because storing information in separate files can lead to duplication, inconsistency, weak security, and difficulty retrieving records. A DBMS provides a common interface for applications and users. For example, a college management system can store student details, courses, attendance, and examination results in related tables.
+
+2. Important characteristics
+
+Data abstraction hides unnecessary storage details from users. Data independence means that changes at one level of the database should have limited effect on other levels. A DBMS supports controlled redundancy, consistency constraints, security, concurrent access, backup, and recovery.
+
+The three-schema architecture describes a database at three levels:
+- External level: the user-specific view of the data.
+- Conceptual level: the overall logical structure, including entities and relationships.
+- Internal level: how data is physically stored.
+
+Logical data independence concerns changes to the conceptual schema without requiring changes to user views. Physical data independence concerns changes to physical storage without changing the logical schema.
+
+3. Relational database concepts
+
+In the relational model, data is represented using relations, commonly displayed as tables. A row is a tuple or record. A column is an attribute. A domain is the set of permitted values for an attribute. A relation schema describes a table's name and attributes.
+
+A primary key uniquely identifies each row and cannot contain NULL. A candidate key is a minimal set of attributes that can uniquely identify a row. One candidate key is selected as the primary key. A foreign key is an attribute or group of attributes that refers to a candidate or primary key in another table. Foreign keys help enforce referential integrity.
+
+For example, a Students table may contain student_id, name, and department_id. A Departments table may contain department_id and department_name. The department_id in Students can be a foreign key referencing Departments.
+
+4. SQL language categories
+
+SQL is used to define and manipulate relational databases. Common categories include:
+- DDL (Data Definition Language): CREATE, ALTER, DROP, and TRUNCATE define or change database structures.
+- DML (Data Manipulation Language): INSERT, UPDATE, and DELETE modify table data.
+- DQL (Data Query Language): SELECT retrieves data.
+- DCL (Data Control Language): GRANT and REVOKE manage permissions.
+- TCL (Transaction Control Language): COMMIT, ROLLBACK, and SAVEPOINT manage transactions.
+
+Example:
+SELECT name, department_id
+FROM Students
+WHERE department_id = 10
+ORDER BY name;
+
+This query selects names and department IDs for students in department 10 and sorts the result by name. WHERE filters rows before grouping. HAVING filters groups after GROUP BY. ORDER BY controls the final sort order.
+
+5. Joins and aggregation
+
+A join combines rows from two or more tables using a related column. INNER JOIN returns matching rows. LEFT JOIN returns every row from the left table and matching rows from the right table, using NULL when there is no match. RIGHT JOIN does the reverse. FULL OUTER JOIN returns matched and unmatched rows from both sides where supported.
+
+Aggregate functions summarize values. COUNT counts rows or non-NULL values, SUM adds numeric values, AVG calculates an average, MIN returns the smallest value, and MAX returns the largest. GROUP BY creates groups for aggregate calculations.
+
+Example:
+SELECT department_id, COUNT(*) AS student_count
+FROM Students
+GROUP BY department_id;
+
+6. Normalization
+
+Normalization organizes tables to reduce undesirable redundancy and update anomalies. First Normal Form (1NF) requires each field to contain an atomic value and each row to be identifiable. Second Normal Form (2NF) requires 1NF and that every non-key attribute depend on the whole candidate key, not only part of a composite key. Third Normal Form (3NF) requires 2NF and removes transitive dependencies of non-key attributes on keys.
+
+Normalization is not simply splitting every table. The design should preserve meaningful relationships and use keys and constraints correctly. Some analytical systems deliberately use denormalized structures to make reporting faster.
+
+7. Transactions and ACID
+
+A transaction is a logical unit of work. The ACID properties are:
+- Atomicity: all operations in a transaction succeed, or the transaction is rolled back.
+- Consistency: a transaction preserves database rules and constraints.
+- Isolation: concurrent transactions should not interfere in an invalid way.
+- Durability: committed changes survive failures according to the database's guarantees.
+
+For example, transferring money between two accounts requires debiting one account and crediting another. Both changes should commit together. If the credit fails, the debit should not remain committed by itself.
+
+8. Indexes, concurrency, and recovery
+
+An index is an auxiliary data structure that can speed up data retrieval. It often reduces the number of rows or pages the database must examine. However, indexes consume storage and add work to INSERT, UPDATE, and DELETE operations. Index columns should be selected based on actual query patterns.
+
+Concurrency control allows multiple users to work with the database safely. Locking and multiversion concurrency control (MVCC) are common approaches. Isolation levels define which concurrency effects a transaction may observe. Backup and recovery mechanisms help restore data after accidental deletion, hardware failure, or software problems.
+
+9. Practical design checklist
+
+Before creating tables, identify the entities, attributes, relationships, and business rules. Choose suitable data types, define primary and foreign keys, and add constraints such as NOT NULL, UNIQUE, and CHECK where appropriate. Test queries with realistic data. Review slow queries with the database's query-plan tools. Use transactions for related updates and apply least-privilege permissions to application accounts.
+
+A well-designed DBMS-backed application depends on both correct schema design and careful query writing. Data integrity, security, performance, and recoverability should be considered from the beginning rather than added only after problems appear.

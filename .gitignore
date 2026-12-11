@@ -4,3 +4,4 @@ venv/
 __pycache__/
 *.pyc
 conversation.json
+embeddings_cache.json

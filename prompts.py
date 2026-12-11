@@ -38,3 +38,16 @@ def summarize_topic(topic: str) -> str:
         f"Use 5 bullet points, each one line, covering the most important ideas."
     )
 
+def rag_prompt(question: str, chunks: list) -> str:
+    context = "\n\n".join(
+        f"[{i}] (from {c['source']})\n{c['text']}"
+        for i, c in enumerate(chunks, start=1)
+    )
+
+    return (
+        "Answer the question using ONLY the context from my study notes below.\n"
+        "If the context does not contain the answer, reply: 'Not covered in my notes.'\n"
+        "Do not use outside knowledge and do not guess.\n\n"
+        f"Context:\n{context}\n\n"
+        f"Question: {question}"
+    )

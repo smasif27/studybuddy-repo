@@ -1,0 +1,107 @@
+PYTHON PROGRAMMING LANGUAGE
+
+1. Introduction
+
+Python is a high-level, general-purpose programming language known for readable syntax and a large standard library. It is commonly used in automation, web development, data analysis, artificial intelligence, scripting, testing, and education. Python is interpreted in the usual development workflow: source code is executed by a Python implementation, which handles parsing, bytecode generation, and execution.
+
+A Python program can be written in a .py file and run from a terminal with a command such as `python program.py`. The interactive interpreter is useful for trying small expressions. Indentation is significant: statements belonging to a function, loop, conditional, or class are grouped by indentation rather than braces.
+
+2. Variables and data types
+
+A variable is a name referring to an object. Python uses dynamic typing, so a variable does not need a declared type. Common built-in types include int for integers, float for floating-point numbers, str for text, bool for True or False, and NoneType for the absence of a value.
+
+Collection types include list, tuple, set, and dict. A list is ordered and mutable, so its elements can be changed. A tuple is ordered and immutable. A set stores unique elements and supports operations such as union and intersection. A dictionary stores key-value pairs and is useful for looking up a value using a key.
+
+Examples:
+numbers = [10, 20, 30]
+student = {"name": "Ravi", "year": 2}
+coordinates = (12, 25)
+unique_ids = {101, 102, 103}
+
+3. Operators and expressions
+
+Arithmetic operators include +, -, *, /, //, %, and **. The // operator performs floor division, while % returns the remainder. Comparison operators include ==, !=, <, <=, >, and >=. Logical operators are and, or, and not. Membership operators in and not in test whether an item occurs in a collection. The is operator checks object identity, which is different from ==, which checks equality.
+
+Expressions combine values, variables, and operators to produce a result. Parentheses can make the intended order of operations clear. For example, `total = price * quantity` calculates a line total.
+
+4. Conditional statements and loops
+
+An if statement executes a block when a condition is true. elif checks another condition when earlier conditions were false, and else handles the remaining case.
+
+Example:
+marks = 78
+if marks >= 90:
+    grade = "A"
+elif marks >= 70:
+    grade = "B"
+else:
+    grade = "C"
+
+A for loop iterates over items in an iterable, such as a list or range. A while loop repeats while its condition remains true. `break` exits the nearest loop, while `continue` skips to the next iteration. The range function generates a sequence of integers, commonly used for counted loops.
+
+5. Functions and scope
+
+A function is a reusable block defined with `def`. It can accept parameters and return a result using `return`. Parameters may have default values, and Python supports positional and keyword arguments. A function that reaches its end without an explicit return statement returns None.
+
+Example:
+def calculate_area(length, width):
+    return length * width
+
+result = calculate_area(5, 3)
+
+Variables created inside a function are normally local to that function. A function can read names from enclosing and global scopes, but relying heavily on global mutable variables makes programs harder to test. Prefer passing required data as arguments and returning results.
+
+6. Strings and file handling
+
+Strings are immutable sequences of Unicode characters. Common operations include indexing, slicing, `lower()`, `upper()`, `strip()`, `split()`, and `replace()`. Formatted string literals, called f-strings, insert expressions into text: `message = f"Hello, {name}"`.
+
+Files can be opened with `open()`. The `with` statement is recommended because it closes the file automatically, even if an error occurs.
+
+Example:
+with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Python file handling")
+
+Use mode "r" to read, "w" to write and replace existing content, and "a" to append. Specify an encoding such as UTF-8 when working with text.
+
+7. Exceptions and debugging
+
+An exception represents an error or unusual condition during execution. Use try and except to handle errors that can be anticipated. An optional else block runs when no exception occurs, and finally runs whether or not an exception occurs.
+
+Example:
+try:
+    value = int("42")
+except ValueError:
+    print("The input is not an integer")
+else:
+    print(value)
+
+Avoid catching every exception without a reason, because doing so can hide programming mistakes. Read tracebacks from the bottom upward to locate the exception type and the relevant line. A debugger, print statements, and small test cases can help isolate a problem.
+
+8. Object-oriented programming
+
+A class defines a type of object, and an instance is an object created from that class. The `__init__` method initializes instance attributes. The `self` parameter refers to the current instance.
+
+Example:
+class Student:
+    def __init__(self, name, roll_no):
+        self.name = name
+        self.roll_no = roll_no
+
+    def introduce(self):
+        return f"I am {self.name}"
+
+Object-oriented programming can organize related state and behavior. Inheritance allows a class to extend another class. Composition builds an object using other objects. Polymorphism allows different objects to respond to the same operation through their own implementations.
+
+9. Modules, packages, and virtual environments
+
+A module is a Python file that can be imported. A package groups modules in a directory. The standard library provides modules for paths, dates, JSON, mathematics, regular expressions, and many other tasks. Third-party packages are commonly installed with pip.
+
+A virtual environment isolates project dependencies. Create one with `python -m venv .venv`, activate it using the command appropriate for the operating system, and install packages inside it. A requirements file can record dependencies for another developer. Avoid committing secrets or machine-specific virtual-environment files to source control.
+
+10. Data structures and algorithm practice
+
+Choosing the correct data structure affects performance. Lists support indexed access and are useful for sequences. Dictionaries and sets typically provide average constant-time membership or key lookup. A stack follows last-in, first-out order; a queue follows first-in, first-out order. Python's `collections.deque` is useful for efficient operations at both ends.
+
+Algorithm analysis describes how resource use grows with input size. Big-O notation expresses an upper-bound growth rate, such as O(1), O(log n), O(n), O(n log n), or O(n squared). For interview practice, explain the approach, test edge cases, and consider both time and space complexity.
+
+Good Python code uses meaningful names, small functions, clear error handling, tests, and consistent formatting. Readability is a practical advantage because programs are usually maintained and changed after their first version.

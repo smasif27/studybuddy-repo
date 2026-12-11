@@ -4,16 +4,23 @@ from dotenv import load_dotenv
 from groq import Groq, APIConnectionError, AuthenticationError, RateLimitError
 from conversation import Conversation
 from prompts import explain_concept,quiz_me,summarize_topic
+from prompts import explain_concept, quiz_me, summarize_topic, rag_prompt
+from rag import retrieve
+
 load_dotenv()
 
 Groq_api_key = os.getenv("GROQ_API_KEY")
 Groq_model = os.getenv("GROQ_MODEL")
+cohere_api_key=os.getenv("COHERE_API_KEY")
 
 if not Groq_model:
     raise ValueError("Groq model is missing in .env")
 
 if not Groq_api_key:
     raise ValueError("Groq api key is missing in .env")
+
+if not cohere_api_key:
+    raise ValueError("Cohere api key is missing in .env")
 
 
 client = Groq(api_key=Groq_api_key)
@@ -26,7 +33,8 @@ def ask_llm(messages:list):
     response = (
         client.chat.completions.create(
             model=Groq_model,
-            messages=messages
+            messages=messages,
+            temperature=0.7
         )
     )
 
@@ -36,7 +44,7 @@ def ask_llm(messages:list):
 if __name__ == "__main__":
 
     convo=Conversation()
-    print("Commands: /explain <topic>, /quiz <topic>, /summary <topic>, /save, /load, or just chat.")
+    print("Commands: /explain <topic>, /quiz <topic>, /summary <topic>, /notes <question>, /save, /load, or just chat.")
     print("Enter quit to exit.")
 
     try:
@@ -66,6 +74,8 @@ if __name__ == "__main__":
                     print("The saved file is invalid.")
                 continue
 
+            sources = None
+
             if question.startswith("/explain"):
                 topic=question[len("/explain"):].strip()
                 if not topic:
@@ -84,6 +94,19 @@ if __name__ == "__main__":
                     print("Usage: /summary <topic> ")
                     continue
                 prompt=summarize_topic(topic)
+            elif question.startswith("/notes"):
+                notes_question = question[len("/notes"):].strip()
+                if not notes_question:
+                    print("Usage: /notes <question>")
+                    continue
+                try:
+                    chunks = retrieve(notes_question)
+                except Exception as e:
+                    print("Could not search your notes:", e)
+                    continue
+
+                sources = chunks
+                prompt = rag_prompt(notes_question, chunks)
             else:
                 prompt=question
 
@@ -94,6 +117,12 @@ if __name__ == "__main__":
                 answer = ask_llm(convo.messages)
                 convo.add_message("assistant",answer)
                 print("AI : ", answer)
+
+                if sources:
+                    print("\nSources used:")
+                    for i, s in enumerate(sources, start=1):
+                        preview = s["text"][:100].replace("\n", " ")
+                        print(f"  [{i}] {s['source']} (score {s['score']:.2f}): {preview}...")
 
             except AuthenticationError:
                 convo.messages.pop()
