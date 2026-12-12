@@ -1,11 +1,12 @@
 import os
 import glob
-import cohere
-from dotenv import load_dotenv
 import json
+import math
 import time
 import hashlib
-import math
+
+import cohere
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -21,8 +22,10 @@ if not Cohere_model:
 co = cohere.ClientV2(api_key=Cohere_api_key)
 
 NOTES_DIR = "notes"
+CACHE_FILE = "embeddings_cache.json"
 
 
+# ---------- Chunking ----------
 def chunk_text(text: str, size: int = 500, overlap: int = 50):
     """Split text into overlapping chunks of `size` words."""
     if overlap >= size:
@@ -54,6 +57,7 @@ def load_chunks(notes_dir: str = NOTES_DIR, size: int = 150, overlap: int = 30):
     return all_chunks
 
 
+# ---------- Embeddings ----------
 def embed(text: str, input_type: str = "search_document"):
     """Return the embedding vector (a list of floats) for one piece of text."""
     response = co.embed(
@@ -64,8 +68,6 @@ def embed(text: str, input_type: str = "search_document"):
         output_dimension=1024,
     )
     return response.embeddings.float[0]
-
-CACHE_FILE = "embeddings_cache.json"
 
 
 def embed_many(texts: list, input_type: str = "search_document", batch_size: int = 48):
@@ -87,6 +89,7 @@ def embed_many(texts: list, input_type: str = "search_document", batch_size: int
     return vectors
 
 
+# ---------- Cache ----------
 def chunk_key(text: str) -> str:
     """A hash of the model name + chunk text, so editing a note or changing the model triggers a re-embed."""
     return hashlib.sha256(f"{Cohere_model}:{text}".encode("utf-8")).hexdigest()
@@ -125,6 +128,8 @@ def build_index():
         for c in chunks
     ]
 
+
+# ---------- Similarity and retrieval ----------
 def cosine_similarity(a: list, b: list) -> float:
     """Cosine of the angle between two vectors: 1 = same direction, 0 = unrelated, -1 = opposite."""
     dot = sum(x * y for x, y in zip(a, b))
@@ -135,6 +140,7 @@ def cosine_similarity(a: list, b: list) -> float:
         return 0.0
 
     return dot / (norm_a * norm_b)
+
 
 _INDEX = None
 
@@ -147,9 +153,22 @@ def get_index():
     return _INDEX
 
 
+def reset_index():
+    """Forget the in-memory index so the next get_index() re-reads notes/ (the cache keeps old vectors)."""
+    global _INDEX
+    _INDEX = None
+
+
 def retrieve(question: str, top_k: int = 3):
     """Return the top_k chunks most similar to the question."""
     index = get_index()
+
+    if not index:
+        raise ValueError(
+            f"No notes found. Add .txt files to the '{NOTES_DIR}' folder "
+            f"(run the app from the project folder)."
+        )
+
     q_vec = embed(question, input_type="search_query")
 
     scored = [(cosine_similarity(q_vec, item["vector"]), item) for item in index]
@@ -159,3 +178,13 @@ def retrieve(question: str, top_k: int = 3):
         {"score": score, "source": item["source"], "text": item["text"]}
         for score, item in scored[:top_k]
     ]
+
+
+def save_note(filename: str, text: str):
+    """Save an uploaded note into notes/ (overwrites a file with the same name)."""
+    os.makedirs(NOTES_DIR, exist_ok=True)
+    name = os.path.basename(filename)
+    if not name.lower().endswith(".txt"):
+        raise ValueError("Only .txt files are supported")
+    with open(os.path.join(NOTES_DIR, name), "w", encoding="utf-8") as f:
+        f.write(text)

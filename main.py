@@ -2,8 +2,8 @@ import os
 import time
 from dotenv import load_dotenv
 from groq import Groq, APIConnectionError, AuthenticationError, RateLimitError
+
 from conversation import Conversation
-from prompts import explain_concept,quiz_me,summarize_topic
 from prompts import explain_concept, quiz_me, summarize_topic, rag_prompt
 from rag import retrieve
 
@@ -11,7 +11,6 @@ load_dotenv()
 
 Groq_api_key = os.getenv("GROQ_API_KEY")
 Groq_model = os.getenv("GROQ_MODEL")
-cohere_api_key=os.getenv("COHERE_API_KEY")
 
 if not Groq_model:
     raise ValueError("Groq model is missing in .env")
@@ -19,16 +18,11 @@ if not Groq_model:
 if not Groq_api_key:
     raise ValueError("Groq api key is missing in .env")
 
-if not cohere_api_key:
-    raise ValueError("Cohere api key is missing in .env")
-
 
 client = Groq(api_key=Groq_api_key)
 
 
-
-
-def ask_llm(messages:list):
+def ask_llm(messages: list):
 
     response = (
         client.chat.completions.create(
@@ -43,7 +37,7 @@ def ask_llm(messages:list):
 
 if __name__ == "__main__":
 
-    convo=Conversation()
+    convo = Conversation()
     print("Commands: /explain <topic>, /quiz <topic>, /summary <topic>, /notes <question>, /save, /load, or just chat.")
     print("Enter quit to exit.")
 
@@ -56,7 +50,7 @@ if __name__ == "__main__":
                 continue
 
             if question.lower() == "quit":
-                print("Thank you")
+                print("Thank you\n")
                 break
 
             if question.lower() == "/save":
@@ -77,23 +71,26 @@ if __name__ == "__main__":
             sources = None
 
             if question.startswith("/explain"):
-                topic=question[len("/explain"):].strip()
+                topic = question[len("/explain"):].strip()
                 if not topic:
-                    print("Usage: /explain <topic> ")
+                    print("Usage: /explain <topic>")
                     continue
-                prompt=explain_concept(topic)
+                prompt = explain_concept(topic)
+
             elif question.startswith("/quiz"):
-                topic=question[len("/explain"):].strip()
+                topic = question[len("/quiz"):].strip()
                 if not topic:
-                    print("Usage: /quiz <topic> ")
+                    print("Usage: /quiz <topic>")
                     continue
-                prompt=quiz_me(topic)
+                prompt = quiz_me(topic)
+
             elif question.startswith("/summary"):
-                topic=question[len("/explain"):].strip()
+                topic = question[len("/summary"):].strip()
                 if not topic:
-                    print("Usage: /summary <topic> ")
+                    print("Usage: /summary <topic>")
                     continue
-                prompt=summarize_topic(topic)
+                prompt = summarize_topic(topic)
+
             elif question.startswith("/notes"):
                 notes_question = question[len("/notes"):].strip()
                 if not notes_question:
@@ -104,18 +101,18 @@ if __name__ == "__main__":
                 except Exception as e:
                     print("Could not search your notes:", e)
                     continue
-
                 sources = chunks
                 prompt = rag_prompt(notes_question, chunks)
-            else:
-                prompt=question
 
-            convo.add_message("user",prompt)
+            else:
+                prompt = question
+
+            convo.add_message("user", prompt)
             convo.trim()
 
             try:
                 answer = ask_llm(convo.messages)
-                convo.add_message("assistant",answer)
+                convo.add_message("assistant", answer)
                 print("AI : ", answer)
 
                 if sources:

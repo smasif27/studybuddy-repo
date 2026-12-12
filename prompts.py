@@ -13,7 +13,8 @@ Rules:
 - Use short examples when explaining a concept.
 """
 
-def explain_concept(topic:str)->str:
+
+def explain_concept(topic: str) -> str:
     return (
         f"Explain the concept of '{topic}' to a college student.\n"
         f"Format:\n"
@@ -22,7 +23,8 @@ def explain_concept(topic:str)->str:
         f"3. One short example"
     )
 
-def quiz_me(topic:str,num_questions:int=3)->str:
+
+def quiz_me(topic: str, num_questions: int = 3) -> str:
     return (
         f"Create a quiz on '{topic}' with {num_questions} multiple-choice questions.\n"
         f"Format for each question:\n"
@@ -32,11 +34,13 @@ def quiz_me(topic:str,num_questions:int=3)->str:
         f"then check them and explain any mistakes."
     )
 
+
 def summarize_topic(topic: str) -> str:
     return (
         f"Give a short revision summary of '{topic}' for exam preparation.\n"
         f"Use 5 bullet points, each one line, covering the most important ideas."
     )
+
 
 def rag_prompt(question: str, chunks: list) -> str:
     context = "\n\n".join(
